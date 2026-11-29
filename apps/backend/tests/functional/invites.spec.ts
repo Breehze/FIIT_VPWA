@@ -115,6 +115,7 @@ test.group('Invites endpoints (/invites)', (group) => {
       .post('/invites')
       .withGuard('web')
       .loginAs(invitee)
+      // @ts-expect-error Intentionally invalid action to test server validation.
       .json({ inviteId: invite.id, action: 'maybe' })
     invalid.assertStatus(422)
     const pendingInvite = await Invite.findOrFail(invite.id)
