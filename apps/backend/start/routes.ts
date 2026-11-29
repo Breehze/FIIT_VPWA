@@ -32,9 +32,6 @@ router
     router.post('/user/set_status', [UsersController, 'setStatus'])
     router.post('/user/set_mention_only_notif', [UsersController, 'setMentionOnlyNotif'])
 
-    router.get('/channels', [ChannelsController, 'index'])
-    router.get('/channels/:channelId/members', [ChannelsController, 'members'])
-    router.get('/channels/:channelId/kick-votes', [ChannelsController, 'kickVotes'])
     router.get('/channels/:channelId/msgs', [ChannelsController, 'messages'])
     router.post('/channels/create', [ChannelsController, 'create'])
     router.post('/channels/join', [ChannelsController, 'join'])
@@ -44,7 +41,6 @@ router
     router.post('/channels/:channelId/kick', [ChannelsController, 'kick'])
     router.delete('/channels/:channelId', [ChannelsController, 'destroy'])
 
-    router.get('/invites', [InviteController, 'list'])
     router.post('/invites', [InviteController, 'processInvite'])
   })
   .use(middleware.auth({ guards: ['web'] }))

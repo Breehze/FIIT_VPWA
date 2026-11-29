@@ -47,10 +47,6 @@ async function channelRequest<T>(path: string, body?: object): Promise<T> {
 }
 
 class ChannelActionsService {
-  async fetchUserChannels(): Promise<Channel[]> {
-    return channelRequest<Channel[]>('/channels');
-  }
-
   async leaveChannelApi(channelId: string): Promise<void> {
     await channelRequest<unknown>(`/channels/${encodeURIComponent(channelId)}/leave`, {});
   }

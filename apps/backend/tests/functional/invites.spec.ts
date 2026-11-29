@@ -23,22 +23,24 @@ async function createTestUser(prefix: string): Promise<User> {
 test.group('Invites endpoints (/invites)', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
 
-  test('GET /invites lists only pending invites for the authenticated user', async ({
-    client,
-    assert,
-  }) => {
+  test('pending invite query excludes resolved invites and other users', async ({ assert }) => {
     const owner = await createTestUser('owner')
     const invitee = await createTestUser('invitee')
     const other = await createTestUser('other')
     const channel = await Channel.createWithOwner(owner.id, `room-${randomUUID()}`, 'private')
     const pending = await Invite.findOrCreatePending(channel.id, owner.id, invitee.id)
     await Invite.findOrCreatePending(channel.id, owner.id, other.id)
+    await Invite.create({
+      id: randomUUID(),
+      channelId: channel.id,
+      inviterId: owner.id,
+      inviteeId: invitee.id,
+      status: 'rejected',
+    })
 
-    const response = await client.get('/invites').withGuard('web').loginAs(invitee)
-    response.assertStatus(200)
-    const invites = response.body() as Array<{ invite: { id: string }; channel: { id: string } }>
+    const invites = await Invite.listPendingForUser(invitee.id)
     assert.lengthOf(invites, 1)
-    assert.equal(invites[0].invite.id, pending.id)
+    assert.equal(invites[0].id, pending.id)
     assert.equal(invites[0].channel.id, channel.id)
   })
 
@@ -89,9 +91,7 @@ test.group('Invites endpoints (/invites)', (group) => {
     assert.equal((response.body() as { status: string }).status, 'rejected')
     assert.isNull(await UserChannel.findForUser(channel.id, invitee.id))
 
-    const pending = await client.get('/invites').withGuard('web').loginAs(invitee)
-    pending.assertStatus(200)
-    assert.lengthOf(pending.body() as unknown[], 0)
+    assert.lengthOf(await Invite.listPendingForUser(invitee.id), 0)
   })
 
   test('POST /invites cannot process another user’s invite or invalid input', async ({

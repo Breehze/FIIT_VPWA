@@ -2,7 +2,6 @@ import { BaseChannel, SocketResponseError } from '@rlanz/socket'
 import { onMessage } from '@rlanz/socket/decorators'
 import type { AuthenticatedSocket, MiddlewareContext } from '@rlanz/socket/types'
 import type User from '#models/user'
-import Invite from '#models/invite'
 import { publishChannelSnapshot, type ChannelSnapshot } from '#services/channel_snapshot_service'
 import { publishInviteSnapshot, type InviteSnapshot } from '#services/invite_snapshot_service'
 import type { KickVoteSnapshot } from '#services/kick_vote_snapshot_service'
@@ -35,17 +34,6 @@ export default class UserUpdatesChannel extends BaseChannel<
     }
 
     await publishChannelSnapshot(userId)
-  }
-
-  @onMessage('invites:list')
-  async list(socket: AuthenticatedSocket<User>) {
-    const userId = socket.getUserOrFail().id
-    if (this.params.userId !== userId) {
-      throw new SocketResponseError('Not your user channel')
-    }
-
-    const invites = await Invite.listPendingForUser(userId)
-    return { invites: invites.map((invite) => invite.serialize()) }
   }
 
   @onMessage('invites:sync')

@@ -8,14 +8,6 @@ export default class InviteController {
   constructor(private inviteService: InviteService) {}
 
   /**
-   * GET /invites
-   */
-  async list({ auth }: HttpContext) {
-    const user = auth.getUserOrFail()
-    return this.inviteService.listPending(user)
-  }
-
-  /**
    * POST /invites
    * Body: { inviteId : "inviteId", action:"accept"|"reject" }
    */
