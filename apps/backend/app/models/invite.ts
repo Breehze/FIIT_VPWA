@@ -29,24 +29,34 @@ export default class Invite extends InviteSchema {
     inviterId: string,
     inviteeId: string
   ): Promise<Invite> {
-    const existing = await this.query()
-      .where('channelId', channelId)
-      .where('inviteeId', inviteeId)
-      .where('status', 'pending')
-      .first()
+    while (true) {
+      const existing = await this.query()
+        .where('channelId', channelId)
+        .where('inviteeId', inviteeId)
+        .where('status', 'pending')
+        .first()
 
-    if (existing) {
-      return existing
+      if (existing) return existing
+
+      try {
+        return await this.create({
+          id: randomUUID(),
+          channelId,
+          inviterId,
+          inviteeId,
+          status: 'pending',
+          createdAt: DateTime.now(),
+        })
+      } catch (error) {
+        const pendingInviteConflict =
+          error instanceof Error &&
+          'code' in error &&
+          error.code === '23505' &&
+          'constraint' in error &&
+          error.constraint === 'invites_pending_channel_invitee_unique'
+        if (!pendingInviteConflict) throw error
+      }
     }
-
-    return this.create({
-      id: randomUUID(),
-      channelId,
-      inviterId,
-      inviteeId,
-      status: 'pending',
-      createdAt: DateTime.now(),
-    })
   }
 
   static async listPendingForUser(userId: string): Promise<Invite[]> {
