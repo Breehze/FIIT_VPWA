@@ -7,6 +7,7 @@ import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 
 import Channel from '#models/channel'
 import User from '#models/user'
+import { isUniqueViolation } from '#helpers/database_errors'
 
 export default class Invite extends InviteSchema {
   @belongsTo(() => Channel, {
@@ -48,13 +49,7 @@ export default class Invite extends InviteSchema {
           createdAt: DateTime.now(),
         })
       } catch (error) {
-        const pendingInviteConflict =
-          error instanceof Error &&
-          'code' in error &&
-          error.code === '23505' &&
-          'constraint' in error &&
-          error.constraint === 'invites_pending_channel_invitee_unique'
-        if (!pendingInviteConflict) throw error
+        if (!isUniqueViolation(error, 'invites_pending_channel_invitee_unique')) throw error
       }
     }
   }

@@ -13,6 +13,7 @@ import { serializeMessage } from '#services/message_serializer'
 import { publishChannelSnapshot } from '#services/channel_snapshot_service'
 import { publishInviteSnapshot } from '#services/invite_snapshot_service'
 import { publishMemberSnapshot } from '#services/member_snapshot_service'
+import { isUniqueViolation } from '#helpers/database_errors'
 import { publishKickVoteSnapshot } from '#services/kick_vote_snapshot_service'
 
 export type ChannelType = 'public' | 'private'
@@ -143,7 +144,15 @@ export default class ChannelService {
       }
     }
 
-    const channel = await Channel.createWithOwner(userId, rawName, type)
+    let channel: Channel
+    try {
+      channel = await Channel.createWithOwner(userId, rawName, type)
+    } catch (error) {
+      if (!isUniqueViolation(error, 'channels_name_lower_unique')) throw error
+      throw new Exception(`Channel #${Channel.normalizeName(rawName)} already exists`, {
+        status: 409,
+      })
+    }
     await Promise.all([publishChannelSnapshot(userId), publishMemberSnapshot(channel.id)])
     return channel
   }
