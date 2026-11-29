@@ -13,26 +13,6 @@ export default class ChannelsController {
   constructor(private channelService: ChannelService) {}
 
   /**
-   * GET /channels
-   */
-  async index({ auth }: HttpContext) {
-    const user = auth.getUserOrFail()
-    return this.channelService.listUserChannels(user.id)
-  }
-
-  /**
-   * GET /channels/:channelId/members
-   */
-  async members({ auth, params }: HttpContext) {
-    const user = auth.getUserOrFail()
-    return this.channelService.getChannelMembers(user.id, params.channelId)
-  }
-
-  async kickVotes({ auth, params }: HttpContext) {
-    return this.channelService.listKickVotes(auth.getUserOrFail().id, params.channelId)
-  }
-
-  /**
    * GET /channels/:channelId/msgs?beforeId=some_msg_id&limit=some_num
    */
   async messages({ auth, params, request }: HttpContext) {

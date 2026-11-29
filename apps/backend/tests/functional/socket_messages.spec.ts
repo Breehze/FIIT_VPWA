@@ -443,18 +443,6 @@ test.group('Socket user updates', (group) => {
 
     const channel = new UserUpdatesChannel()
     channel.$setContext({} as never, `user/${recipient.id}`, { userId: recipient.id })
-    const result = await channel.list(ctx.socket)
-    const invites = result.invites
-    assert.lengthOf(invites, 1)
-    assert.equal(invites[0].id, invite.id)
-    assert.equal(invites[0].channelId, room.id)
-    assert.exists(invites[0].channel)
-
-    await assert.rejects(
-      () => channel.list({ getUserOrFail: () => other } as AuthenticatedSocket<User>),
-      'Not your user channel'
-    )
-
     const broadcast = socketService.fake()
     try {
       await channel.syncInvites(ctx.socket)

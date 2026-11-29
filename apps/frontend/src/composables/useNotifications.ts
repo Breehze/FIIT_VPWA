@@ -1,13 +1,9 @@
-import { reactive, computed } from 'vue';
+import { reactive } from 'vue';
 import { useQuasar } from 'quasar';
 import { useAuth } from '@/composables/useAuth';
 import { browserNotificationsService } from '@/services/browserNotifications.service';
 
 const unreadCounts = reactive<Record<string, number>>({});
-
-const totalUnreadCount = computed(() =>
-  Object.values(unreadCounts).reduce((total, count) => total + count, 0),
-);
 
 export function useNotifications() {
   const $q = useQuasar();
@@ -64,12 +60,10 @@ export function useNotifications() {
     enablingNotifications: browserNotificationsService.requestingPermission,
     enableNotifications: browserNotificationsService.requestPermission,
     refreshNotificationPermission: browserNotificationsService.refreshPermission,
-    unreadCounts,
     getUnreadCount,
     markChannelAsRead,
     addUnreadMessage,
     removeChannelNotifications,
-    totalUnreadCount,
     notifyIncomingMessage,
   };
 }

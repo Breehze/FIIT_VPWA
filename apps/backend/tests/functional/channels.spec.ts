@@ -28,7 +28,7 @@ async function createTestUser(prefix: string): Promise<User> {
 test.group('Channels endpoints (/channels)', (group) => {
   group.each.setup(() => testUtils.db().withGlobalTransaction())
 
-  test('POST /channels/create creates a channel and GET /channels lists it', async ({
+  test('POST /channels/create creates a channel and owner membership', async ({
     client,
     assert,
   }) => {
@@ -46,10 +46,7 @@ test.group('Channels endpoints (/channels)', (group) => {
     assert.equal(createdChannel.type, 'public')
     assert.equal(createdChannel.owner, owner.id)
 
-    const listRes = await client.get('/channels').withGuard('web').loginAs(owner)
-    listRes.assertStatus(200)
-    assert.lengthOf(listRes.body(), 1)
-    assert.equal(listRes.body()[0].id, createdChannel.id)
+    assert.isNotNull(await UserChannel.findActiveForUser(createdChannel.id, owner.id))
   })
 
   test('channel names are unique in the database regardless of case', async ({ assert }) => {
@@ -98,13 +95,7 @@ test.group('Channels endpoints (/channels)', (group) => {
     joinRes.assertStatus(200)
     assert.equal(joinRes.body().name, 'public-lobby')
 
-    const membersRes = await client
-      .get(`/channels/${joinRes.body().id}/members`)
-      .withGuard('web')
-      .loginAs(joiner)
-
-    membersRes.assertStatus(200)
-    assert.lengthOf(membersRes.body(), 2)
+    assert.lengthOf(await User.listActiveChannelMembers(joinRes.body().id), 2)
   })
 
   test('POST /channels/join rejects private channels with 403', async ({ client }) => {
@@ -248,7 +239,7 @@ test.group('Channels endpoints (/channels)', (group) => {
     inviteRes.assertStatus(201)
   })
 
-  test('kick vote progress is member-only, persists distinct votes, and broadcasts changes', async ({
+  test('kick votes persist distinct votes and broadcast personalized snapshots', async ({
     client,
     assert,
   }) => {
@@ -261,9 +252,10 @@ test.group('Channels endpoints (/channels)', (group) => {
     await UserChannel.addMember(channel.id, target.id)
 
     const forbidden = await client
-      .get(`/channels/${channel.id}/kick-votes`)
+      .post(`/channels/${channel.id}/kick`)
       .withGuard('web')
       .loginAs(outsider)
+      .json({ nick: target.nick })
     forbidden.assertStatus(403)
 
     const broadcast = socket.fake()
@@ -292,21 +284,6 @@ test.group('Channels endpoints (/channels)', (group) => {
       })
       broadcast.assertNotEmittedTo(`user/${outsider.id}`, 'kick-votes:updated')
 
-      const votes = await client
-        .get(`/channels/${channel.id}/kick-votes`)
-        .withGuard('web')
-        .loginAs(voter)
-      votes.assertStatus(200)
-      assert.deepEqual(votes.body(), [
-        { targetId: target.id, nick: target.nick, votes: 1, votedByMe: true },
-      ])
-
-      const ownerVotes = await client
-        .get(`/channels/${channel.id}/kick-votes`)
-        .withGuard('web')
-        .loginAs(owner)
-      assert.isFalse(ownerVotes.body()[0].votedByMe)
-
       broadcast.clear()
       const kick = await client
         .post(`/channels/${channel.id}/kick`)
@@ -320,15 +297,11 @@ test.group('Channels endpoints (/channels)', (group) => {
       })
       broadcast.assertNotEmittedTo(`user/${target.id}`, 'kick-votes:updated')
 
-      const empty = await client
-        .get(`/channels/${channel.id}/kick-votes`)
-        .withGuard('web')
-        .loginAs(voter)
-      assert.deepEqual(empty.body(), [])
       const banned = await client
-        .get(`/channels/${channel.id}/kick-votes`)
+        .post(`/channels/${channel.id}/kick`)
         .withGuard('web')
         .loginAs(target)
+        .json({ nick: voter.nick })
       banned.assertStatus(403)
     } finally {
       broadcast.restore()
@@ -383,11 +356,7 @@ test.group('Channels endpoints (/channels)', (group) => {
       presence.leave(`channels/${channelId}`, raw)
     }
 
-    const membersRes = await client
-      .get(`/channels/${channelId}/members`)
-      .withGuard('web')
-      .loginAs(owner)
-    assert.lengthOf(membersRes.body(), 1)
+    assert.isNull(await UserChannel.findForUser(channelId, member.id))
   })
 
   test('POST /channels/:channelId/leave removes member, and deletes channel when owner leaves', async ({
@@ -422,7 +391,6 @@ test.group('Channels endpoints (/channels)', (group) => {
       .loginAs(owner)
     ownerLeave.assertStatus(200)
 
-    const channelsList = await client.get('/channels').withGuard('web').loginAs(owner)
-    assert.lengthOf(channelsList.body(), 0)
+    assert.isNull(await Channel.find(channelId))
   })
 })

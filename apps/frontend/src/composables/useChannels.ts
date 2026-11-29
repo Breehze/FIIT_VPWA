@@ -199,7 +199,6 @@ export function useChannels() {
     activeChannelMembers,
     activeKickVotes,
     setKickVotes,
-    membersByChannel,
     setUserPresence,
     selectChannel,
     setChannels,

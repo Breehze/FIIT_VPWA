@@ -13,11 +13,7 @@ import { serializeMessage } from '#services/message_serializer'
 import { publishChannelSnapshot } from '#services/channel_snapshot_service'
 import { publishInviteSnapshot } from '#services/invite_snapshot_service'
 import { publishMemberSnapshot } from '#services/member_snapshot_service'
-import {
-  publishKickVoteSnapshot,
-  serializeKickVotes,
-  type KickVoteProgress,
-} from '#services/kick_vote_snapshot_service'
+import { publishKickVoteSnapshot } from '#services/kick_vote_snapshot_service'
 
 export type ChannelType = 'public' | 'private'
 
@@ -116,35 +112,6 @@ export default class ChannelService {
     }
 
     return removed
-  }
-
-  /**
-   * GET /channels
-   */
-  async listUserChannels(userId: string): Promise<Channel[]> {
-    return Channel.listForUser(userId)
-  }
-
-  /**
-   * GET /channels/:channelId/members
-   */
-  async getChannelMembers(userId: string, channelId: string): Promise<User[]> {
-    const channel = await Channel.findOrFail(channelId)
-    await UserChannel.requireActiveForUser(channel.id, userId)
-
-    return User.listActiveChannelMembers(channel.id)
-  }
-
-  async listKickVotes(userId: string, channelId: string): Promise<KickVoteProgress[]> {
-    const channel = await Channel.findOrFail(channelId)
-    await UserChannel.requireActiveForUser(channel.id, userId)
-    if (channel.type !== 'public') return []
-
-    const votes = await VoteKick.query()
-      .where('channelId', channelId)
-      .preload('target')
-      .preload('voters')
-    return serializeKickVotes(votes, userId)
   }
 
   /**
