@@ -1,4 +1,5 @@
 import type { User } from '@vpwa/shared';
+import { BACKEND_URL as API_URL } from '@/services/backendUrl';
 
 export interface LoginDto {
   email: string;
@@ -13,8 +14,6 @@ export interface RegisterDto {
   lastName: string;
   email: string;
 }
-
-const API_URL = 'http://localhost:3333';
 
 interface UserApiResponse {
   data: {

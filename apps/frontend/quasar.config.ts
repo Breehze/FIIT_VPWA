@@ -174,6 +174,23 @@ export default defineConfig((/* ctx */) => {
     // https://v2.quasar.dev/quasar-cli-vite/developing-pwa/configuring-pwa
     pwa: {
       workboxMode: 'GenerateSW', // 'GenerateSW' or 'InjectManifest'
+      injectPWAMetaTags({ publicPath }) {
+        return (
+          `<link rel="manifest" href="${publicPath}manifest.json">` +
+          '<meta name="theme-color" content="#a78bca">' +
+          '<meta name="mobile-web-app-capable" content="yes">'
+        );
+      },
+      extendPWAGenerateSWOptions(options) {
+        // Cache only built app assets. Private API responses remain network-only.
+        options.runtimeCaching = [];
+        options.cleanupOutdatedCaches = true;
+        options.skipWaiting = false;
+        options.clientsClaim = false;
+        options.navigateFallbackDenylist = [
+          /^\/(?:user|channels|invites|login|logout|register|socket)(?:\/|$)/,
+        ];
+      },
       // swFilename: 'sw.js',
       // manifestFilename: 'manifest.json',
       // extendPWAManifestJson (json) {},

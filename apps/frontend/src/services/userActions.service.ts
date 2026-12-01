@@ -1,6 +1,6 @@
 import type { User, UserState } from '@vpwa/shared';
 
-const API_URL = 'http://localhost:3333';
+import { BACKEND_URL as API_URL } from '@/services/backendUrl';
 
 class UserActionsService {
   async updateStatus(state: UserState): Promise<User> {

@@ -1,10 +1,9 @@
 import { Socket } from '@rlanz/socket/client';
+import { BACKEND_URL as API_URL } from '@/services/backendUrl';
 import type { Channel, Msg, User } from '@vpwa/shared';
 import type { InvitedChannel, KickVoteProgress } from '@/services/channelActions.service';
 import type { TypingDraft } from '@/types/typing';
 import type { PresenceSnapshot, PresenceUser } from '@/types/presence';
-
-const API_URL = 'http://localhost:3333';
 
 type SocketChannel = ReturnType<Socket['channel']>;
 type InviteSnapshot = { invites: InvitedChannel[] };

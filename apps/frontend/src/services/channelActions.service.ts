@@ -1,4 +1,5 @@
 import type { Channel, ChannelType, Invite } from '@vpwa/shared';
+import { BACKEND_URL as API_URL } from '@/services/backendUrl';
 
 export interface InvitedChannel {
   invite: Invite;
@@ -13,8 +14,6 @@ export interface KickVoteProgress {
 }
 
 export const KICK_VOTE_THRESHOLD = 3;
-
-const API_URL = 'http://localhost:3333';
 
 async function channelRequest<T>(path: string, body?: object): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
