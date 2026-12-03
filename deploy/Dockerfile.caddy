@@ -1,0 +1,10 @@
+FROM node:24 AS builder
+RUN npm install --global pnpm@12.4.2
+WORKDIR /app
+COPY . .
+RUN pnpm install --frozen-lockfile
+RUN pnpm --filter @vpwa/frontend build
+
+FROM caddy:2-alpine
+COPY --from=builder /app/apps/frontend/dist/spa /srv
+COPY deploy/Caddyfile /etc/caddy/Caddyfile

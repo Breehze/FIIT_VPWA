@@ -1,6 +1,6 @@
 import type { Msg } from '@vpwa/shared';
 
-const API_URL = 'http://localhost:3333';
+import { BACKEND_URL as API_URL } from '@/services/backendUrl';
 
 export async function fetchChannelMessages(
   channelId: string,

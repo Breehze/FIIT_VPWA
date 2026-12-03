@@ -13,6 +13,9 @@ export const appUrl = env.get('APP_URL')
  * The configuration settings used by the HTTP server
  */
 export const http = defineConfig({
+  // Trust only the immediate proxy hop, and only when explicitly enabled.
+  // Never expose the backend port publicly when enabling this setting.
+  trustProxy: (_address, distance) => env.get('TRUST_PROXY', false) && distance === 0,
   /**
    * Generate a unique request id for each incoming request.
    * Useful to correlate logs and debug a request flow.

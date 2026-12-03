@@ -1,0 +1,25 @@
+{$APP_DOMAIN:localhost} {
+	@api path /register /login /logout /user /user/* /channels/* /invites
+	@ws {
+		header Connection *Upgrade*
+		header Upgrade websocket
+	}
+
+	handle @api {
+		reverse_proxy backend:3333
+	}
+
+	handle @ws {
+		reverse_proxy backend:3333
+	}
+
+	handle {
+		root * /srv
+		@spa {
+			not path /assets/* /icons/*
+			not file
+		}
+		rewrite @spa /index.html
+		file_server
+	}
+}
