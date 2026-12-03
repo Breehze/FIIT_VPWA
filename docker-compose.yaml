@@ -1,8 +1,52 @@
 services:
   db:
     image: postgres:17
+    restart: unless-stopped
     environment:
-      POSTGRES_PASSWORD: dev
-    ports: ["5432:5432"]
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_DB: ${DB_DATABASE:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-dev}
+    ports: ["127.0.0.1:5432:5432"]
     volumes: ["pgdata:/var/lib/postgresql/data"]
-volumes: {pgdata: {}}
+
+  backend:
+    profiles: ["prod"]
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    init: true
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3333
+      LOG_LEVEL: info
+      APP_URL: https://${APP_DOMAIN:-localhost}
+      APP_KEY: ${APP_KEY:-}
+      SESSION_DRIVER: cookie
+      TRUST_PROXY: "true"
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-dev}
+      DB_DATABASE: ${DB_DATABASE:-postgres}
+    depends_on: ["db"]
+
+  caddy:
+    profiles: ["prod"]
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.caddy
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-localhost}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: ["backend"]
+
+volumes:
+  pgdata: {}
+  caddy_data: {}
+  caddy_config: {}
