@@ -1,0 +1,14 @@
+**/node_modules
+**/build
+**/dist
+**/.quasar
+**/.adonisjs
+**/.env
+**/.env.*
+!**/.env.example
+.git
+**/*.log
+NOTES.md
+api.txt
+frontend_spec.txt
+spec.txt
