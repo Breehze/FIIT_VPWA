@@ -52,7 +52,11 @@ export function useNotifications() {
       if (!mentionPattern.test(messageText)) return;
     }
 
-    browserNotificationsService.show(`New message from ${senderName}`, messageText.slice(0, 100));
+    browserNotificationsService
+      .show(`New message from ${senderName}`, messageText.slice(0, 100))
+      .catch((error: unknown) => {
+        console.error('Failed to show browser notification:', error);
+      });
   }
 
   return {
