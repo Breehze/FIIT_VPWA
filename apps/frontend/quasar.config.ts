@@ -5,6 +5,11 @@ import { defineConfig } from '#q-app';
 
 export default defineConfig((/* ctx */) => {
   return {
+    htmlVariables: {
+      productName: 'Lilac',
+      productDescription: 'Lilac - A real-time messaging application',
+    },
+
     // https://v2.quasar.dev/quasar-cli-vite/prefetch-feature
     // preFetch: true,
 
@@ -173,7 +178,8 @@ export default defineConfig((/* ctx */) => {
 
     // https://v2.quasar.dev/quasar-cli-vite/developing-pwa/configuring-pwa
     pwa: {
-      workboxMode: 'GenerateSW', // 'GenerateSW' or 'InjectManifest'
+      workboxMode: 'InjectManifest',
+
       injectPWAMetaTags({ publicPath }) {
         return (
           `<link rel="manifest" href="${publicPath}manifest.json">` +
@@ -181,25 +187,6 @@ export default defineConfig((/* ctx */) => {
           '<meta name="mobile-web-app-capable" content="yes">'
         );
       },
-      extendPWAGenerateSWOptions(options) {
-        // Cache only built app assets. Private API responses remain network-only.
-        options.runtimeCaching = [];
-        options.cleanupOutdatedCaches = true;
-        options.skipWaiting = false;
-        options.clientsClaim = false;
-        options.navigateFallbackDenylist = [
-          /^\/(?:user|channels|invites|login|logout|register|socket)(?:\/|$)/,
-        ];
-      },
-      // swFilename: 'sw.js',
-      // manifestFilename: 'manifest.json',
-      // extendPWAManifestJson (json) {},
-      // useCredentialsForManifestTag: true,
-      // injectPWAMetaTags: false,
-      // extendPWACustomSWConf (rolldownConf) {},
-      // extendPWAGenerateSWOptions (cfg) {},
-      // extendPWAInjectManifestOptions (cfg) {},
-      // extendPWASwTsConfig (tsConfig) {}
     },
 
     // https://v2.quasar.dev/quasar-cli-vite/developing-cordova-apps/configuring-cordova
