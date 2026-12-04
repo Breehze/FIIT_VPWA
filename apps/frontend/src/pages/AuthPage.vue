@@ -2,7 +2,7 @@
   <q-page class="auth-page flex flex-center q-pa-md">
     <div class="auth-container full-width">
       <div class="brand flex flex-center q-mb-md">
-        <div class="brand-logo flex flex-center">🌸</div>
+        <img src="/icons/icon-192x192.png" alt="Lilac Chat logo" class="brand-logo" />
         <h1 class="q-ma-none">Lilac</h1>
       </div>
       <div v-if="isLoginForm">
@@ -104,9 +104,10 @@ async function registerHandler(registerInfo: RegisterDto): Promise<void> {
 }
 
 .brand-logo {
-  width: 42px;
-  height: 42px;
-  background: $lilac-400;
+  width: 50px;
+  height: 50px;
+  background: $lilac-700;
+  padding: 3px;
   color: white;
   border-radius: 12px;
   font-size: 18px;
