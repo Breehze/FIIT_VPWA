@@ -6,6 +6,7 @@
   "license": "ISC",
   "scripts": {
     "dev": "concurrently -n FRONTEND,BACKEND -c cyan,magenta \"pnpm dev:frontend\" \"pnpm dev:backend\"",
+    "dev:pwa": "concurrently -n FRONTEND,BACKEND -c cyan,magenta \"pnpm --filter @vpwa/frontend exec quasar dev -m pwa\" \"pnpm dev:backend\"",
     "dev:frontend": "pnpm --filter @vpwa/frontend dev",
     "build:frontend": "pnpm --filter @vpwa/frontend build",
     "dev:backend": "pnpm --filter @vpwa/backend dev",
