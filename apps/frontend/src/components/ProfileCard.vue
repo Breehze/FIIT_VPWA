@@ -97,8 +97,8 @@
           @update:model-value="emit('notificationChange', Boolean($event))"
         />
       </div>
+
       <div
-        v-if="notificationPermission === 'default'"
         class="notification-setting q--avoid-card-border row items-center no-wrap q-mt-sm q-pa-sm"
       >
         <div class="notification-icon flex flex-center q-pa-xs q-mr-sm">
@@ -106,20 +106,30 @@
         </div>
 
         <div class="notification-text col">
-          <div class="text-weight-medium">Browser notifications</div>
-          <div class="notification-caption">Get notified about new messages.</div>
+          <div class="text-weight-medium">Push notifications</div>
+          <div class="notification-caption">
+            {{
+              pushEnabled
+                ? 'Push notifications are enabled.'
+                : 'Receive messages when the app is closed.'
+            }}
+          </div>
         </div>
 
         <q-btn
           class="enable-notifications-btn q-ml-sm"
-          label="Enable"
+          :label="pushEnabled ? 'Disable' : 'Enable'"
           color="primary"
           size="sm"
           no-caps
           unelevated
-          :loading="enablingNotifications"
-          @click="enableNotifications"
+          :loading="pushLoading"
+          @click="handlePushToggle"
         />
+      </div>
+
+      <div v-if="pushError" class="text-negative text-caption q-mt-sm">
+        {{ pushError }}
       </div>
     </q-card>
   </div>
@@ -127,8 +137,9 @@
 
 <script setup lang="ts">
 import type { User, UserState } from '@vpwa/shared';
-import { computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useNotifications } from '@/composables/useNotifications';
+import { pushNotificationsService } from '@/services/pushNotifications.service';
 
 const props = defineProps<{
   user: User | null;
@@ -151,15 +162,34 @@ const emit = defineEmits<{
   (e: 'notificationChange', mentionsOnly: boolean): void;
 }>();
 
-const {
-  notificationPermission,
-  enablingNotifications,
-  enableNotifications,
-  refreshNotificationPermission,
-} = useNotifications();
+const { refreshNotificationPermission } = useNotifications();
+
+const pushEnabled = pushNotificationsService.enabled;
+const pushLoading = pushNotificationsService.loading;
+const pushError = ref<string | null>(null);
+
+async function handlePushToggle(): Promise<void> {
+  pushError.value = null;
+
+  try {
+    if (pushEnabled.value) {
+      await pushNotificationsService.disable();
+    } else {
+      await pushNotificationsService.enable();
+    }
+  } catch (error) {
+    pushError.value =
+      error instanceof Error ? error.message : 'Failed to update push notifications';
+  } finally {
+    refreshNotificationPermission();
+  }
+}
 
 onMounted(() => {
   refreshNotificationPermission();
+
+  void pushNotificationsService.refreshStatus().catch(console.error);
+
   window.addEventListener('focus', refreshNotificationPermission);
 });
 

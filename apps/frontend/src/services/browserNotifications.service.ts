@@ -25,16 +25,33 @@ async function requestPermission(): Promise<void> {
   }
 }
 
-function show(title: string, body: string): void {
+async function show(title: string, body: string): Promise<void> {
   refreshPermission();
+
   if (permission.value !== 'granted') return;
 
+  try {
+    if ('serviceWorker' in navigator) {
+      const registration = await navigator.serviceWorker.getRegistration();
+
+      if (registration) {
+        const subscription = await registration.pushManager.getSubscription();
+
+        if (subscription) return;
+      }
+    }
+  } catch (error) {
+    console.warn('Could not check push subscription:', error);
+  }
+
+  // Fallback for users without Web Push subscriptions.
   try {
     new Notification(title, { body });
   } catch (error) {
     console.error('Failed to display notification:', error);
   }
 }
+
 
 export const browserNotificationsService = {
   permission: readonly(permission),

@@ -2,6 +2,7 @@ import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import type { User } from '@vpwa/shared';
 import { authService, type LoginDto, type RegisterDto } from '@/services/auth.service';
+import { pushNotificationsService } from '@/services/pushNotifications.service';
 
 const currentUser = ref<User | null>(null);
 const isLoading = ref(false);
@@ -65,15 +66,25 @@ export function useAuth() {
 
   async function logout() {
     isLoading.value = true;
+
     try {
+      try {
+        await pushNotificationsService.disable();
+      } catch (error) {
+        console.warn('Push notification cleanup failed:', error);
+      }
+
       await authService.logout();
+
       currentUser.value = null;
       isInitialized.value = true;
+
       await router.push('/');
     } finally {
       isLoading.value = false;
     }
   }
+
 
   return {
     currentUser,
