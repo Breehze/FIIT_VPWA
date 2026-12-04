@@ -1,7 +1,7 @@
 <template>
   <div class="left-sidebar column no-wrap overflow-hidden window-height q-pa-sm">
     <div class="brand row items-center q-ma-md">
-      <div class="brand-logo flex flex-center">🌸</div>
+      <img src="/icons/icon-192x192.png" alt="Lilac Chat logo" class="brand-logo" />
       <h1 class="q-ma-none">Lilac</h1>
     </div>
     <ProfileCard
@@ -150,9 +150,10 @@ async function handleCreateChannel(payload: { name: string; type: ChannelType })
 }
 
 .brand-logo {
-  width: 32px;
-  height: 32px;
-  background: $lilac-400;
+  width: 40px;
+  height: 40px;
+  background: $lilac-700;
+  padding: 2px;
   color: white;
   border-radius: 10px;
   font-size: 16px;
