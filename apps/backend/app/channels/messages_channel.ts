@@ -10,6 +10,8 @@ import Msg from '#models/msg'
 import { serializeMessage } from '#services/message_serializer'
 import { publishMemberSnapshot, type MemberSnapshot } from '#services/member_snapshot_service'
 import { publishKickVoteSnapshot } from '#services/kick_vote_snapshot_service'
+import logger from '@adonisjs/core/services/logger'
+import { notifyChannelMembers } from '#services/chat_push_notification_service'
 
 type MessageEvent = ReturnType<typeof serializeMessage>
 
@@ -98,9 +100,19 @@ export default class MessagesChannel extends BaseChannel<User, LiveEvents> {
       return saved
     })
 
-    const event = serializeMessage(message, socket.getUserOrFail())
+    const sender = socket.getUserOrFail()
+    const event = serializeMessage(message, sender)
 
     this.broadcast('message:created', event)
+
+    void notifyChannelMembers({
+      channelId,
+      sender,
+      text,
+    }).catch((error) => {
+      logger.error({ err: error, channelId }, 'Failed to process chat push notifications')
+    })
+
     return event
   }
 }
