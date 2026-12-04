@@ -15,6 +15,7 @@ import db from '@adonisjs/lucid/services/db'
 const UsersController = () => import('#controllers/users_controller')
 const ChannelsController = () => import('#controllers/channels_controller')
 const InviteController = () => import('#controllers/invite_controller')
+const PushSubscriptionsController = () => import('#controllers/push_subscriptions_controller')
 
 router.get('/', async () => {
   const result = await db.rawQuery('SELECT 1 AS connected')
@@ -42,5 +43,9 @@ router
     router.delete('/channels/:channelId', [ChannelsController, 'destroy'])
 
     router.post('/invites', [InviteController, 'processInvite'])
+
+    router.get('/push/public-key', [PushSubscriptionsController, 'publicKey'])
+    router.post('/push/subscribe', [PushSubscriptionsController, 'subscribe'])
+    router.delete('/push/subscribe', [PushSubscriptionsController, 'unsubscribe'])
   })
   .use(middleware.auth({ guards: ['web'] }))
