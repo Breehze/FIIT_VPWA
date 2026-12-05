@@ -36,13 +36,22 @@ self.addEventListener('push', (event: PushEvent) => {
   const body = typeof payload.body === 'string' ? payload.body : 'You have a new message.';
 
   event.waitUntil(
-    self.registration.showNotification(title, {
-      body,
-      icon: '/icons/icon-128x128.png',
-      data: {
-        url: '/chat',
-      },
-    }),
+    (async () => {
+      const windows = await self.clients.matchAll({
+        type: 'window',
+        includeUncontrolled: true,
+      });
+
+      if (windows.some((client) => client.visibilityState === 'visible')) return;
+
+      await self.registration.showNotification(title, {
+        body,
+        icon: '/icons/icon-128x128.png',
+        data: {
+          url: '/chat',
+        },
+      });
+    })(),
   );
 });
 
@@ -99,4 +108,3 @@ if (import.meta.env.QUASAR_PROD) {
     )
   );
 }
-

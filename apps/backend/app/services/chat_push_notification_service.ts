@@ -30,7 +30,7 @@ export async function notifyChannelMembers({
     members.map(async (recipient) => {
       if (recipient.id === sender.id) return
 
-      if (recipient.state === 'DND') return
+      if (recipient.state !== 'Online') return
 
       if (recipient.mentionOnlyNotif && !containsMention(text, recipient.nick)) {
         return
