@@ -1,6 +1,5 @@
 import { readonly, ref } from 'vue'
-
-const API_URL = 'http://localhost:3333'
+import { BACKEND_URL } from '@/services/backendUrl'
 
 const enabled = ref(false)
 const loading = ref(false)
@@ -63,7 +62,7 @@ async function enable(): Promise<void> {
     }
 
     // Get the public VAPID key from the backend.
-    const keyResponse = await fetch(`${API_URL}/push/public-key`, {
+    const keyResponse = await fetch(`${BACKEND_URL}/push/public-key`, {
       credentials: 'include',
     })
 
@@ -96,7 +95,7 @@ async function enable(): Promise<void> {
     }
 
     // Save the subscription for the authenticated user.
-    const response = await fetch(`${API_URL}/push/subscribe`, {
+    const response = await fetch(`${BACKEND_URL}/push/subscribe`, {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -149,8 +148,9 @@ async function disable(): Promise<void> {
 
     enabled.value = false
 
-    const response = await fetch(`${API_URL}/push/subscribe`, {
+    const response = await fetch(`${BACKEND_URL}/push/subscribe`, {
       method: 'DELETE',
+      signal: AbortSignal.timeout(5000),
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
