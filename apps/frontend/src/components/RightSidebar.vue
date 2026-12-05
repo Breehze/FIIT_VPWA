@@ -3,7 +3,7 @@
     <div class="q-ml-md q-mt-md">Members of #{{ activeChannel?.name }}</div>
 
     <div class="q-ml-md channel-member-count text-caption">
-      🌷 {{ activeChannelMembers.length }} total
+      🌸 {{ activeChannelMembers.length }} total
     </div>
 
     <q-separator class="q-my-md" />
