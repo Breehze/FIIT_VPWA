@@ -4,7 +4,6 @@ import type { User } from '@vpwa/shared';
 import { authService, type LoginDto, type RegisterDto } from '@/services/auth.service';
 
 const currentUser = ref<User | null>(null);
-const isLoading = ref(false);
 const isInitialized = ref(false);
 
 let initializationPromise: Promise<User | null> | null = null;
@@ -18,8 +17,6 @@ export async function initializeAuth(): Promise<User | null> {
     return initializationPromise;
   }
 
-  isLoading.value = true;
-
   initializationPromise = (async () => {
     try {
       const user = await authService.getCurrentUser();
@@ -29,7 +26,6 @@ export async function initializeAuth(): Promise<User | null> {
 
       return user;
     } finally {
-      isLoading.value = false;
       initializationPromise = null;
     }
   })();
@@ -43,42 +39,26 @@ export function useAuth() {
   const isAuthenticated = computed(() => !!currentUser.value);
 
   async function login(credentials: LoginDto) {
-    isLoading.value = true;
-    try {
-      const user = await authService.login(credentials);
-      currentUser.value = user;
-      isInitialized.value = true;
-      await router.push('/chat');
-    } finally {
-      isLoading.value = false;
-    }
+    const user = await authService.login(credentials);
+    currentUser.value = user;
+    isInitialized.value = true;
+    await router.push('/chat');
   }
 
   async function register(data: RegisterDto) {
-    isLoading.value = true;
-    try {
-      return await authService.register(data);
-    } finally {
-      isLoading.value = false;
-    }
+    return await authService.register(data);
   }
 
   async function logout() {
-    isLoading.value = true;
-    try {
-      await authService.logout();
-      currentUser.value = null;
-      isInitialized.value = true;
-      await router.push('/');
-    } finally {
-      isLoading.value = false;
-    }
+    await authService.logout();
+    currentUser.value = null;
+    isInitialized.value = true;
+    await router.push('/');
   }
 
   return {
     currentUser,
     isAuthenticated,
-    isLoading,
     isInitialized,
     initializeAuth,
     login,
