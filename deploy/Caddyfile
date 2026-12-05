@@ -1,5 +1,5 @@
 {$APP_DOMAIN:localhost} {
-	@api path /register /login /logout /user /user/* /channels/* /invites
+	@api path /register /login /logout /user /user/* /channels/* /invites /push/*
 	@ws {
 		header Connection *Upgrade*
 		header Upgrade websocket

@@ -3,8 +3,9 @@ RUN npm install --global pnpm@12.4.2
 WORKDIR /app
 COPY . .
 RUN pnpm install --frozen-lockfile
-RUN pnpm --filter @vpwa/frontend build
+RUN pnpm --dir apps/frontend/src-pwa install --frozen-lockfile
+RUN pnpm --filter @vpwa/frontend build:pwa
 
 FROM caddy:2-alpine
-COPY --from=builder /app/apps/frontend/dist/spa /srv
+COPY --from=builder /app/apps/frontend/dist/pwa /srv
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
