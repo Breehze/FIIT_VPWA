@@ -150,6 +150,7 @@ async function disable(): Promise<void> {
 
     const response = await fetch(`${BACKEND_URL}/push/subscribe`, {
       method: 'DELETE',
+      signal: AbortSignal.timeout(5000),
       credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
