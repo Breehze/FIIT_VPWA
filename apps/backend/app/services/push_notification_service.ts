@@ -3,11 +3,17 @@ import env from '#start/env'
 import logger from '@adonisjs/core/services/logger'
 import PushSubscription from '#models/push_subscription'
 
-webpush.setVapidDetails(
-  env.get('VAPID_SUBJECT'),
-  env.get('VAPID_PUBLIC_KEY'),
-  env.get('VAPID_PRIVATE_KEY')
-)
+export function configurePush() {
+  const subject = env.get('VAPID_SUBJECT')
+  const publicKey = env.get('VAPID_PUBLIC_KEY')
+  const privateKey = env.get('VAPID_PRIVATE_KEY')
+
+  if (!subject || !publicKey || !privateKey) {
+    throw new Error('Missing VAPID configuration')
+  }
+
+  webpush.setVapidDetails(subject, publicKey, privateKey)
+}
 
 interface PushMessage {
   title: string
