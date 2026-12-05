@@ -40,6 +40,10 @@ export default defineConfig({
   |
   */
   providers: [
+    {
+      file: () => import('#providers/push_provider'),
+      environment: ['web'],
+    },
     () => import('@adonisjs/core/providers/app_provider'),
     () => import('@adonisjs/core/providers/hash_provider'),
     {

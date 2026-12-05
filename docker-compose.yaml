@@ -24,6 +24,9 @@ services:
       APP_URL: https://${APP_DOMAIN:-localhost}
       APP_KEY: ${APP_KEY:-}
       SESSION_DRIVER: cookie
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       TRUST_PROXY: "true"
       DB_HOST: db
       DB_PORT: 5432
