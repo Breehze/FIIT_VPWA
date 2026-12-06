@@ -36,7 +36,13 @@
           placeholder="john"
           outlined
           color="primary"
-          :rules="[(val) => !!val || 'Nickname is required!']"
+          :rules="[
+            (val) => !!val?.trim() || 'Nickname is required!',
+            (val) =>
+              /^[A-Za-z0-9_-]+$/.test(val?.trim() ?? '') ||
+              'Use only letters A-Z, numbers, underscores, and hyphens.',
+            (val) => val.trim().length <= 255 || 'Nickname must contain at most 255 characters!',
+          ]"
           hide-bottom-space
         >
           <template #prepend>@</template>
@@ -136,7 +142,7 @@ const showRepeatPassword = ref(false);
 
 function submitForm(): void {
   emits('submitRegister', {
-    nickname: nickname.value,
+    nickname: nickname.value.trim(),
     password: pw.value,
     passwordConfirmation: pwRepeat.value,
     name: firstName.value,

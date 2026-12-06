@@ -1,4 +1,4 @@
-import vine from '@vinejs/vine'
+import vine, { SimpleMessagesProvider } from '@vinejs/vine'
 
 /**
  * Shared rules for email and password.
@@ -12,10 +12,20 @@ const password = () => vine.string().minLength(8).maxLength(32)
 export const signupValidator = vine.create({
   name: vine.string().trim().minLength(1).maxLength(255),
   lastName: vine.string().trim().minLength(1).maxLength(255),
-  nick: vine.string().trim().minLength(1).maxLength(255).unique({ table: 'users', column: 'nick' }),
+  nick: vine
+    .string()
+    .trim()
+    .minLength(1)
+    .maxLength(255)
+    .regex(/^[A-Za-z0-9_-]+$/)
+    .unique({ table: 'users', column: 'nick' }),
   email: email().unique({ table: 'users', column: 'email' }),
   password: password(),
   passwordConfirmation: password().sameAs('password'),
+})
+
+signupValidator.messagesProvider = new SimpleMessagesProvider({
+  'nick.regex': 'Nickname may only contain ASCII letters, numbers, underscores, and hyphens.',
 })
 
 /**
