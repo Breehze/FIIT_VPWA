@@ -28,11 +28,11 @@ Run from the repository root.
    pnpm --filter @vpwa/backend exec node ace db:seed
    ```
    Demo login: `john@example.com` / `delicateflower`. Repeating seeding adds more messages.
-6. Start the app and open **http://localhost:9000**:
+6. Start the app and open **http://localhost:9200**:
    ```sh
    pnpm dev:pwa
    ```
-   Use `pnpm dev` instead for SPA mode without Web Push.
+   Use `pnpm dev` instead for SPA mode without Web Push at **http://localhost:9000**.
 
 Existing databases must match the credentials in `apps/backend/.env`.
 Stop dev servers with Ctrl+C and the database with `docker compose stop db`.
